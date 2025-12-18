@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Door Control Panel</title>
+
+    <!-- ✅ PATH TƯƠNG ĐỐI (FIX Index of C:\) -->
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            margin-left: auto;
+            margin-right: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 600px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .control-panel {
+            max-width: 600px;
+        }
+
+        .status {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .status.open {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .open-door-btn {
+            padding: 20px 60px;
+            font-size: 20px;
+            border-radius: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .nav-btn,
+            .logout-btn {
+                flex: 1;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🔐 Door Control System</h1>
+        <div class="header-buttons">
+            <button class="nav-btn" id="adminBtn" style="display:none"
+                onclick="location.href='admin'">
+                User Management
+            </button>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container control-panel">
+        <div class="door-icon">🚪</div>
+        <h2>Door Status</h2>
+        <p class="status" id="status">Checking...</p>
+        <button class="open-door-btn" id="doorBtn" onclick="toggleDoor()" disabled>
+            Loading...
+        </button>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const role  = localStorage.getItem('role');
+        let statusInterval = null;
+
+        // ❗ Khi chạy LOCAL bạn có thể comment đoạn này
+        if (!token) {
+            window.location.href = '/';
+        }
+
+        if (role === 'admin') {
+            document.getElementById('adminBtn').style.display = 'inline-block';
+        }
+
+        async function checkDoorStatus() {
+            try {
+                const res = await fetch('door/status', {
+                    headers: { 'Authorization': token }
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    updateUI(data.isOpen);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function updateUI(isOpen) {
+            const status = document.getElementById('status');
+            const btn = document.getElementById('doorBtn');
+
+            if (isOpen) {
+                status.textContent = 'Door is open';
+                status.classList.add('open');
+                btn.textContent = 'Close Door';
+            } else {
+                status.textContent = 'Door is closed';
+                status.classList.remove('open');
+                btn.textContent = 'Open Door';
+            }
+
+            btn.disabled = false;
+        }
+
+        async function toggleDoor() {
+            const status = document.getElementById('status');
+            const btn = document.getElementById('doorBtn');
+
+            const isOpen = status.classList.contains('open');
+            const endpoint = isOpen ? 'close' : 'open';
+
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Authorization': token }
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    checkDoorStatus();
+                } else {
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                btn.disabled = false;
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            if (statusInterval) clearInterval(statusInterval);
+            window.location.href = '/';
+        }
+
+        checkDoorStatus();
+        statusInterval = setInterval(checkDoorStatus, 1000);
+    </script>
+
+</body>
+</html>

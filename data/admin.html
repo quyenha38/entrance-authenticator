@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            background-image: radial-gradient(#0294f5 0.6px, transparent 0.6px), radial-gradient(#0294f5 0.6px, #f8f9fa 0.6px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            padding-bottom: 40px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-logo {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            margin: 0;
+            color: #333;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            padding: 10px 18px;
+            background: #0294f5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            background: #0275d8;
+            transform: scale(1.05);
+        }
+
+        .logout-btn {
+            padding: 10px 18px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .section {
+            background-color: #f8f9fa;
+            background-image: radial-gradient(#0294f5 0.6px, transparent 0.6px), radial-gradient(#0294f5 0.6px, #f8f9fa 0.6px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .section h3 {
+            border-bottom: 2px solid #0294f5;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .admin-section {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0294f5;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #0294f5;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0275d8;
+        }
+
+        .user-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .user-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: white;
+        }
+
+        .badge-admin { background: #0294f5; }
+        .badge-user  { background: #95a5a6; }
+
+        .user-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .edit-btn {
+            background: #3498db;
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .door-status {
+            font-size: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .door-status.closed {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .door-status.open {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .door-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .door-btn {
+            flex: 1;
+            padding: 18px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .door-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .door-btn.open-btn {
+            background: #27ae60;
+            color: white;
+        }
+
+        .door-btn.open-btn:hover:not(:disabled) {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .door-btn.close-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .door-btn.close-btn:hover:not(:disabled) {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .header-left {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .header-buttons {
+                width: 100%;
+            }
+            
+            .nav-btn, .logout-btn {
+                flex: 1;
+            }
+
+            .door-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-left">
+        <img src="/logo.png" alt="Logo" class="header-logo">
+        <h1>Admin Panel</h1>
+    </div>
+    <div class="header-buttons">
+        <button class="nav-btn active" onclick="showDoor(this)">🚪 Door</button>
+        <button class="nav-btn" onclick="showUsers(this)">👤 Users</button>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<div class="container">
+
+<!-- ================= DOOR CONTROL SECTION ================= -->
+<section id="section-door" class="admin-section active">
+    <div class="section">
+        <h3>🚪 Door Control System</h3>
+        
+        <div class="door-status closed" id="doorStatus">
+            🔒 Door is CLOSED
+        </div>
+
+        <div class="door-controls">
+            <button class="door-btn open-btn" onclick="openDoor()" id="openBtn">
+                🔓 Open Door
+            </button>
+            <button class="door-btn close-btn" onclick="closeDoor()" id="closeBtn">
+                🔒 Close Door
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- ================= USER MANAGEMENT SECTION ================= -->
+<section id="section-users" class="admin-section">
+    
+    <div class="section">
+        <h3>➕ Add New User</h3>
+        <input type="text" id="newUsername" placeholder="Username">
+        <input type="password" id="newPassword" placeholder="Password">
+        <select id="newRole">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+        </select>
+        <button class="btn btn-primary" onclick="addUser()">Add User</button>
+        <div id="addMessage"></div>
+    </div>
+<div class="section">
+    <h3>📦 Import / Export Users</h3>
+
+    <button class="btn btn-primary" onclick="exportUsers()">⬇ Export JSON</button>
+
+    <input type="file" id="importFile" accept=".json" style="margin-top:12px">
+    <button class="btn btn-primary" onclick="importUsers()">⬆ Import JSON</button>
+</div>
+
+    <div class="section">
+        <h3>👥 User List</h3>
+        <ul class="user-list" id="userList">
+            <li style="text-align: center; color: #999;">Loading users...</li>
+        </ul>
+    </div>
+
+</section>
+
+</div>
+
+<script>
+const token = localStorage.getItem('token');
+const role = localStorage.getItem('role');
+let statusInterval;
+
+// ===== AUTHENTICATION CHECK =====
+if (!token || role !== 'admin') {
+    alert('Admin access only!');
+    location.href = '/';
+}
+
+// ===== NAVIGATION =====
+function showDoor(btn) {
+    document.getElementById('section-door').classList.add('active');
+    document.getElementById('section-users').classList.remove('active');
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    checkDoorStatus();
+    if (statusInterval) clearInterval(statusInterval);
+    statusInterval = setInterval(checkDoorStatus, 1000);
+}
+
+function showUsers(btn) {
+    document.getElementById('section-users').classList.add('active');
+    document.getElementById('section-door').classList.remove('active');
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    if (statusInterval) clearInterval(statusInterval);
+    loadUsers();
+}
+
+
+// ===== DOOR CONTROL =====
+async function checkDoorStatus() {
+    try {
+        const response = await fetch('/door/status', {
+            headers: { 'Authorization': token }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            updateDoorUI(data.isOpen);
+        } else if (response.status === 401) {
+            alert('Session expired. Please login again.');
+            logout();
+        }
+    } catch (err) {
+        console.error('Status check error:', err);
+    }
+}
+
+function updateDoorUI(isOpen) {
+    const statusDiv = document.getElementById('doorStatus');
+    
+    if (isOpen) {
+        statusDiv.textContent = '🔓 Door is OPEN';
+        statusDiv.className = 'door-status open';
+    } else {
+        statusDiv.textContent = '🔒 Door is CLOSED';
+        statusDiv.className = 'door-status closed';
+    }
+}
+
+async function openDoor() {
+    const btn = document.getElementById('openBtn');
+    btn.disabled = true;
+    
+    try {
+        const response = await fetch('/open', {
+            method: 'POST',
+            headers: { 'Authorization': token }
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            await checkDoorStatus();
+        } else {
+            alert('Failed to open door');
+        }
+    } catch (err) {
+        console.error('Open door error:', err);
+        alert('Error opening door');
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function closeDoor() {
+    const btn = document.getElementById('closeBtn');
+    btn.disabled = true;
+    
+    try {
+        const response = await fetch('/close', {
+            method: 'POST',
+            headers: { 'Authorization': token }
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            await checkDoorStatus();
+        } else {
+            alert('Failed to close door');
+        }
+    } catch (err) {
+        console.error('Close door error:', err);
+        alert('Error closing door');
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+// ===== USER MANAGEMENT =====
+async function loadUsers() {
+    try {
+        const response = await fetch('/api/users', {
+            headers: { 'Authorization': token }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            displayUsers(data.users);
+        } else if (response.status === 403) {
+            alert('Access denied');
+        }
+    } catch (err) {
+        console.error('Load users error:', err);
+    }
+}
+
+function displayUsers(users) {
+    const list = document.getElementById('userList');
+    
+    if (!users || users.length === 0) {
+        list.innerHTML = '<li style="text-align: center; color: #999;">No users found</li>';
+        return;
+    }
+    
+    list.innerHTML = users.map(user => `
+        <li class="user-item">
+            <div class="user-info">
+                <strong>${user.username}</strong>
+                <span class="user-badge badge-${user.role}">${user.role}</span>
+            </div>
+            <div class="user-actions">
+                <button class="edit-btn" onclick="editUser(
+    '${user.username}',
+    '${user.role}'
+)">Edit</button>
+
+                <button class="delete-btn" onclick="deleteUser('${user.username}')">Delete</button>
+            </div>
+        </li>
+    `).join('');
+}
+
+async function addUser() {
+    const username = document.getElementById('newUsername').value.trim();
+    const password = document.getElementById('newPassword').value;
+    const role = document.getElementById('newRole').value;
+    const msgDiv = document.getElementById('addMessage');
+    
+    if (!username || !password) {
+        showMessage(msgDiv, 'Please fill in all fields', 'error');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/users', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+            },
+            body: JSON.stringify({ username, password, role })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showMessage(msgDiv, 'User added successfully!', 'success');
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newPassword').value = '';
+            loadUsers();
+        } else {
+            showMessage(msgDiv, data.error || 'Failed to add user', 'error');
+        }
+    } catch (err) {
+        console.error('Add user error:', err);
+        showMessage(msgDiv, 'Error adding user', 'error');
+    }
+}
+
+async function deleteUser(username) {
+    if (!confirm(`Delete user "${username}"?`)) return;
+    
+    try {
+        const response = await fetch(`/api/users/${username}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': token }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('User deleted successfully');
+            loadUsers();
+        } else {
+            alert(data.error || 'Failed to delete user');
+        }
+    } catch (err) {
+        console.error('Delete user error:', err);
+        alert('Error deleting user');
+    }
+}
+
+async function updateUser(username, password, role) {
+    try {
+        const response = await fetch(`/api/users/${username}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+            },
+            body: JSON.stringify({ password, role })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            alert('User updated');
+            loadUsers();
+        } else {
+            alert(data.error || 'Update failed');
+        }
+    } catch {
+        alert('Connection error');
+    }
+}
+
+
+function editUser(username, currentRole) {
+    const newPassword = prompt(`New password for "${username}" (leave empty to keep):`);
+    const newRole = prompt(`Role (user/admin):`, currentRole);
+
+    if (newRole !== 'user' && newRole !== 'admin') {
+        alert('Invalid role');
+        return;
+    }
+
+    updateUser(username, newPassword, newRole);
+}
+
+
+async function updateUserPassword(username, newPassword) {
+    try {
+        const response = await fetch(`/api/users/${username}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+            },
+            body: JSON.stringify({ password: newPassword })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('Password updated successfully');
+        } else {
+            alert(data.error || 'Failed to update password');
+        }
+    } catch (err) {
+        console.error('Update password error:', err);
+        alert('Error updating password');
+    }
+}
+
+function showMessage(element, message, type) {
+    element.innerHTML = `<div class="message ${type}">${message}</div>`;
+    setTimeout(() => element.innerHTML = '', 3000);
+}
+
+// ===== LOGOUT =====
+function logout() {
+    if (statusInterval) clearInterval(statusInterval);
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    location.href = '/';
+}
+
+// ===== INITIALIZATION =====
+checkDoorStatus();
+statusInterval = setInterval(checkDoorStatus, 1000);
+</script>
+
+</body>
+</html>
